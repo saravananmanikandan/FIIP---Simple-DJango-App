@@ -31,29 +31,29 @@ Current tasks in database:
 
 Actions you can do:
 1. create - Add a new task
-2. update - Change task status to "completed" or "pending"  
+2. update - Change task status
 3. delete - Remove a task
 
 Rules:
 - Return ONLY valid JSON, no other text
 - For update/delete, match the task title from the list above
-- status can only be: "completed" or "pending"
+- Return the status EXACTLY as the user says it (do not change or correct it)
 
 Examples:
 User: "Create task buy milk"
 Output: {{"action": "create", "title": "buy milk"}}
 
-User: "I bought the milk" (if "buy milk" exists in tasks)
-Output: {{"action": "update", "title": "buy milk", "status": "completed"}}
+User: "Mark buy milk as done"
+Output: {{"action": "update", "title": "buy milk", "status": "done"}}
 
-User: "Mark buy milk as completed"
-Output: {{"action": "update", "title": "buy milk", "status": "completed"}}
+User: "Set task to finished"
+Output: {{"action": "update", "title": "task", "status": "finished"}}
+
+User: "Mark milk as inprogress"
+Output: {{"action": "update", "title": "milk", "status": "inprogress"}}
 
 User: "Delete buy milk task"
 Output: {{"action": "delete", "title": "buy milk"}}
-
-User: "Add task called read book"
-Output: {{"action": "create", "title": "read book"}}
 
 User: "Hello how are you"
 Output: {{"action": "unknown"}}
@@ -64,10 +64,21 @@ Output:
 """
     
     # Step 4: Send to Gemini and get response
+    print("=" * 50)
+    print("RAW REQUEST (Prompt sent to AI):")
+    print("=" * 50)
+    print(prompt)
+    print("=" * 50)
+    
     response = model.generate_content(prompt)
     
     # Step 5: Get the text from response
     response_text = response.text.strip()
+    
+    print("RAW RESPONSE (AI returned):")
+    print("=" * 50)
+    print(response_text)
+    print("=" * 50)
     
     # Step 6: Clean up the response (remove markdown if present)
     if response_text.startswith("```"):
@@ -77,6 +88,9 @@ Output:
     # Step 7: Convert text to Python dictionary
     try:
         result = json.loads(response_text)
+        print("PARSED RESULT:")
+        print(result)
+        print("=" * 50)
         return result
     except:
         return {"action": "unknown", "error": "Could not parse AI response"}

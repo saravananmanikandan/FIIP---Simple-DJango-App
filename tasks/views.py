@@ -48,9 +48,9 @@ def home(request):
         elif form_type == "mark_done":
             task_id = request.POST.get("task_id")
             task = get_object_or_404(Task, id=task_id)
-            task.status = "done"
+            task.status = "completed"
             task.save()
-            message = f"Task '{task.title}' marked as done!"
+            message = f"Task '{task.title}' marked as completed!"
             tasks = Task.objects.all()
         
         # ----- MANUAL: DELETE -----
@@ -97,8 +97,12 @@ def process_ai_command(ai_result):
         status = ai_result.get("status")
         
         # Validate status (WHITELIST)
-        if status not in ["done", "pending"]:
-            return {"success": False, "error": f"Invalid status: {status}"}
+        ALLOWED_STATUS = ["completed", "pending"]
+        print(f"VALIDATION: status='{status}', allowed={ALLOWED_STATUS}")
+        
+        if status not in ALLOWED_STATUS:
+            print(f"REJECTED: '{status}' is not in whitelist!")
+            return {"success": False, "error": f"Invalid status: {status}. Allowed: {ALLOWED_STATUS}"}
         
         # Find task by title (case-insensitive)
         task = Task.objects.filter(title__iexact=title).first()
