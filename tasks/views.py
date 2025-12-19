@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import Task
+from .ai_helper import understand_command
 
 
 def home(request):
@@ -30,7 +31,6 @@ def home(request):
             task_list_text = "\n".join(task_list) if task_list else "No tasks yet"
             
             # Send to AI
-            from .ai_helper import understand_command
             ai_result = understand_command(user_command, task_list_text)
             ai_response = ai_result
             
